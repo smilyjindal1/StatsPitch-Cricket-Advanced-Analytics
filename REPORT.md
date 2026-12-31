@@ -1,116 +1,106 @@
+# StatsPitch – Cricket Advanced Analytics
 
-# StatsPitch – Cricket Analytics Report
+## Week 4: Cricket Analytics Report
 
-## Week 4: Cricket Analytics using SQL
+A SQL-based cricket analytics project developed as part of the SkillMe Remote SQL & Databases Internship.
 
-### Project Overview
-This project analyzes IPL cricket data using SQLite.
-The objective is to discover interesting insights about
-batting, bowling, teams and match performances.
+This project analyses cricket match and ball-by-ball delivery data using SQLite and SQL queries to identify batting performance, bowling performance, team trends, and match insights.
 
-## 1. Top 10 Run Scorers
-**Question:** Who are the top 10 run scorers?
+## Project Objectives
 
-**Analysis:** Total runs were calculated for every batter.
+- Answer 10 interesting cricket analytics questions using SQL.
+- Reuse views created during Week 3.
+- Analyse batting and bowling statistics.
+- Generate meaningful insights from cricket data.
+- Document queries and their results.
 
-**Insight:** This analysis identifies the highest run-scoring
-players in the dataset.
-
-## 2. Highest Strike Rates
-**Question:** Which batters have the highest strike rates?
-
-**Analysis:** Strike rates were calculated using runs and
-balls faced.
-
-**Insight:** This helps identify batters who score quickly.
-
-## 3. Top Wicket-Taking Bowlers
-**Question:** Who are the top wicket-taking bowlers?
-
-**Analysis:** Wickets were counted by bowler, excluding
-dismissals that are not credited to the bowler.
-
-**Insight:** This identifies the most successful bowlers.
-
-## 4. Best Economy Rates
-**Question:** Which bowlers have the best economy rates?
-
-**Analysis:** Economy rates were calculated using runs
-conceded and legal deliveries.
-
-**Insight:** This identifies bowlers who control scoring.
-
-## 5. Highest Scoring Matches
-**Question:** Which matches had the highest total scores?
-
-**Analysis:** Total runs were grouped by match ID.
-
-**Insight:** This identifies high-scoring matches.
-
-## 6. Team Run Comparison
-**Question:** Which teams scored the most runs?
-
-**Analysis:** Total runs were grouped by batting team.
-
-**Insight:** This compares the overall scoring performance
-of different teams.
-
-## 7. Death Over Performance
-**Question:** Which teams scored the most runs in death overs?
-
-**Analysis:** Runs were calculated for overs 16 to 20.
-
-**Insight:** This highlights teams with strong finishing
-performances.
-
-## 8. Boundary Analysis
-**Question:** Which batters hit the most boundaries?
-
-**Analysis:** Fours and sixes were counted separately.
-
-**Insight:** This identifies batters who score heavily
-through boundaries.
-
-## 9. Extra Runs Analysis
-**Question:** Which bowlers conceded the most extra runs?
-
-**Analysis:** Wides, no-balls, byes and leg-byes were analyzed.
-
-**Insight:** This highlights additional runs conceded
-during bowling.
-
-## 10. Wicket Type Analysis
-**Question:** Which bowlers took the most wickets by
-dismissal type?
-
-**Analysis:** Wickets were grouped by bowler and
-dismissal type.
-
-**Insight:** This helps understand different bowling
-dismissal patterns.
-
-## SQL Concepts Used
-
-- SELECT and WHERE
-- GROUP BY and ORDER BY
-- Aggregate functions
-- CASE statements
-- Common Table Expressions
-- NULLIF()
-- Subqueries
-- Window functions
-
-## Conclusion
-
-This project demonstrates how SQL can be used to analyze
-real-world cricket data and extract meaningful statistics.
-
-The analysis covers batting, bowling, team performance,
-match scores and dismissal patterns.
-
-## Tools Used
+## Technologies Used
 
 - SQLite
-- DB Browser for SQLite
 - SQL
+- DB Browser for SQLite
 - GitHub
+- Python / Streamlit (optional)
+
+## Repository Structure
+
+```text
+StatsPitch-Cricket-Advanced-Analytics/
+│
+├── README.md
+├── REPORT.md
+├── report.sql
+├── week3_advanced_stats.sql
+├── screenshots/
+│   ├── query_outputs/
+│   └── ER_Diagram.png
+└──
+```
+
+*Adjust the screenshots paths above if your actual folder structure is different.*
+
+## Database Tables
+
+The project database includes:
+
+- `matches`
+- `deliveries`
+- `players`
+- `teams`
+- `staging_deliveries`
+
+## Week 3 Views Reused
+
+- `batting_summary`
+- `bowling_summary`
+
+## Cricket Analytics Questions
+
+The project answers 10 questions, including:
+
+1. Top 10 run scorers.
+2. Players with the best strike rates.
+3. Players who faced the most balls.
+4. Best bowling economy rates.
+5. Leading wicket takers.
+6. Team performance analysis.
+7. Venue-based match analysis.
+8. Season-wise match analysis.
+9. Player performance trends.
+10. Death-over batting performance.
+
+## How to Run the Project
+
+1. Clone or download this repository.
+2. Open the SQLite database using DB Browser for SQLite.
+3. Verify that the required tables are available.
+4. Execute the Week 3 SQL file first to create the summary views.
+5. Open `report.sql`.
+6. Execute the Week 4 queries.
+7. Check the query outputs.
+8. Refer to `REPORT.md` for the questions and findings.
+
+## Project Documentation
+
+- **SQL Queries:** `report.sql`
+- **Analysis and Insights:** `REPORT.md`
+- **Previous Week SQL:** `week3_advanced_stats.sql`
+- **Screenshots and ER Diagram:** `screenshots/`
+
+## Key Learning Outcomes
+
+- Writing analytical SQL queries.
+- Using aggregate functions and grouping.
+- Applying joins and subqueries.
+- Creating and reusing SQL views.
+- Analysing cricket datasets.
+- Documenting database projects using GitHub.
+
+## Internship
+
+**Program:** SkillMe Remote SQL & Databases Internship  
+**Project:** Week 4 – Cricket Analytics Report
+
+---
+
+*This project demonstrates practical SQL skills through cricket data analysis and reporting.*
