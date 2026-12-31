@@ -1,184 +1,138 @@
 
--- =====================================================
--- STATSPITCH: CRICKET ANALYTICS REPORT
--- WEEK 4 - SQL ANALYSIS
+-- ============================================
+-- StatsPitch: Cricket Analytics Report
+-- Week 4 - SkillMe SQL Internship
 -- Database: SQLite
--- =====================================================
+-- ============================================
 
+-- Q1. Top 10 run scorers
 
--- QUESTION 1:
--- Who are the top 10 run scorers?
-
-SELECT
-    batsman,
-    SUM(batsman_runs) AS total_runs
-FROM deliveries
-GROUP BY batsman
+SELECT player_name, total_runs, balls_faced, strike_rate
+FROM batting_summary
 ORDER BY total_runs DESC
 LIMIT 10;
 
 
--- QUESTION 2:
--- Which batters have the highest strike rates?
+-- Q2. Top 10 players by strike rate
+-- Minimum 100 balls faced
 
-SELECT
-    batsman,
-    SUM(batsman_runs) AS total_runs,
-    SUM(CASE WHEN wide_runs = 0 THEN 1 ELSE 0 END)
-        AS balls_faced,
-    ROUND(
-        SUM(batsman_runs) * 100.0 /
-        NULLIF(
-            SUM(CASE WHEN wide_runs = 0 THEN 1 ELSE 0 END),
-            0
-        ), 2
-    ) AS strike_rate
-FROM deliveries
-GROUP BY batsman
-HAVING balls_faced >= 100
+SELECT player_name, total_runs, balls_faced, strike_rate
+FROM batting_summary
+WHERE balls_faced >= 100
 ORDER BY strike_rate DESC
 LIMIT 10;
 
 
--- QUESTION 3:
--- Who are the top 10 wicket-taking bowlers?
+-- Q3. Players who faced the most balls
 
-SELECT
-    bowler,
-    COUNT(player_dismissed) AS wickets
-FROM deliveries
-WHERE player_dismissed IS NOT NULL
-  AND dismissal_kind NOT IN (
-      'run out',
-      'retired hurt',
-      'obstructing the field',
-      'retired out'
-  )
-GROUP BY bowler
-ORDER BY wickets DESC
+SELECT player_name, balls_faced, total_runs, strike_rate
+FROM batting_summary
+ORDER BY balls_faced DESC
 LIMIT 10;
 
 
--- QUESTION 4:
--- Which bowlers have the best economy rates?
+-- Q4. Best bowling economy
+-- Minimum 120 legal balls
 
-SELECT
-    bowler,
-    SUM(
-        total_runs - bye_runs - legbye_runs - penalty_runs
-    ) AS runs_conceded,
-
-    SUM(
-        CASE
-            WHEN wide_runs = 0 AND noball_runs = 0
-            THEN 1 ELSE 0
-        END
-    ) AS legal_balls,
-
-    ROUND(
-        SUM(
-            total_runs - bye_runs - legbye_runs - penalty_runs
-        ) * 6.0 /
-        NULLIF(
-            SUM(
-                CASE
-                    WHEN wide_runs = 0 AND noball_runs = 0
-                    THEN 1 ELSE 0
-                END
-            ), 0
-        ), 2
-    ) AS economy_rate
-
-FROM deliveries
-GROUP BY bowler
-HAVING legal_balls >= 60
+SELECT player_name, runs_conceded,
+       legal_balls, economy_rate
+FROM bowling_summary
+WHERE legal_balls >= 120
 ORDER BY economy_rate ASC
 LIMIT 10;
 
 
--- QUESTION 5:
--- Which matches had the highest total scores?
+-- Q5. Top 10 wicket-taking bowlers
 
 SELECT
-    match_id,
-    SUM(total_runs) AS total_match_runs
-FROM deliveries
-GROUP BY match_id
-ORDER BY total_match_runs DESC
-LIMIT 10;
-
-
--- QUESTION 6:
--- Which teams scored the most runs?
-
-SELECT
-    batting_team,
-    SUM(total_runs) AS total_runs
-FROM deliveries
-GROUP BY batting_team
-ORDER BY total_runs DESC;
-
-
--- QUESTION 7:
--- Which teams scored the most runs in death overs?
-
-SELECT
-    batting_team,
-    SUM(total_runs) AS death_over_runs
-FROM deliveries
-WHERE CAST("over" AS INTEGER) BETWEEN 16 AND 20
-GROUP BY batting_team
-ORDER BY death_over_runs DESC;
-
-
--- QUESTION 8:
--- Which batters hit the most boundaries?
-
-SELECT
-    batsman,
-    SUM(CASE WHEN batsman_runs = 4 THEN 1 ELSE 0 END)
-        AS fours,
-    SUM(CASE WHEN batsman_runs = 6 THEN 1 ELSE 0 END)
-        AS sixes,
-    SUM(CASE WHEN batsman_runs IN (4, 6) THEN 1 ELSE 0 END)
-        AS total_boundaries
-FROM deliveries
-GROUP BY batsman
-ORDER BY total_boundaries DESC
-LIMIT 10;
-
-
--- QUESTION 9:
--- Which bowlers conceded the most extra runs?
-
-SELECT
-    bowler,
-    SUM(wide_runs) AS wides,
-    SUM(noball_runs) AS no_balls,
-    SUM(bye_runs) AS byes,
-    SUM(legbye_runs) AS leg_byes,
-    SUM(extra_runs) AS total_extras
-FROM deliveries
-GROUP BY bowler
-ORDER BY total_extras DESC
-LIMIT 10;
-
-
--- QUESTION 10:
--- Which bowlers took the most wickets by dismissal type?
-
-SELECT
-    bowler,
-    dismissal_kind,
+    bowler AS player_name,
     COUNT(*) AS wickets
 FROM deliveries
 WHERE player_dismissed IS NOT NULL
-  AND dismissal_kind IS NOT NULL
-GROUP BY bowler, dismissal_kind
+AND LOWER(dismissal_kind) NOT IN (
+    'run out',
+    'retired hurt',
+    'retired out',
+    'obstructing the field'
+)
+GROUP BY bowler
 ORDER BY wickets DESC
-LIMIT 15;
+LIMIT 10;
 
 
--- =====================================================
--- END OF WEEK 4 SQL ANALYTICS
--- =====================================================
+-- Q6. Highest scoring venues
+
+SELECT
+    m.venue,
+    COUNT(DISTINCT m.id) AS matches_played,
+    ROUND(SUM(d.total_runs) * 1.0 /
+          COUNT(DISTINCT m.id), 2) AS average_match_runs
+FROM matches m
+JOIN deliveries d ON m.id = d.match_id
+GROUP BY m.venue
+ORDER BY average_match_runs DESC
+LIMIT 10;
+
+
+-- Q7. Does winning the toss help teams win?
+
+SELECT
+    COUNT(*) AS total_matches,
+    SUM(CASE WHEN toss_winner = winner
+        THEN 1 ELSE 0 END) AS toss_and_match_wins,
+    ROUND(
+        100.0 * SUM(CASE WHEN toss_winner = winner
+        THEN 1 ELSE 0 END) / COUNT(*), 2
+    ) AS toss_win_percentage
+FROM matches
+WHERE winner IS NOT NULL
+AND toss_winner IS NOT NULL;
+
+
+-- Q8. Most successful teams
+
+SELECT
+    winner AS team_name,
+    COUNT(*) AS total_wins
+FROM matches
+WHERE winner IS NOT NULL
+GROUP BY winner
+ORDER BY total_wins DESC
+LIMIT 10;
+
+
+-- Q9. Top run scorers by season
+
+SELECT
+    m.season,
+    d.batsman AS player_name,
+    SUM(d.batsman_runs) AS total_runs
+FROM matches m
+JOIN deliveries d ON m.id = d.match_id
+GROUP BY m.season, d.batsman
+ORDER BY m.season, total_runs DESC;
+
+
+-- Q10. Best death-over wicket takers
+-- Death overs: 16 to 20
+
+SELECT
+    bowler AS player_name,
+    COUNT(*) AS wickets
+FROM deliveries
+WHERE "over" >= 16
+AND player_dismissed IS NOT NULL
+AND LOWER(dismissal_kind) NOT IN (
+    'run out',
+    'retired hurt',
+    'retired out',
+    'obstructing the field'
+)
+GROUP BY bowler
+ORDER BY wickets DESC
+LIMIT 10;
+
+
+-- ============================================
+-- END OF WEEK 4 ANALYTICS REPORT
+-- ============================================
